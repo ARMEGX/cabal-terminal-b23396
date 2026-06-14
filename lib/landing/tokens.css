@@ -1,0 +1,23 @@
+/* CABAL Terminal — landing palette tokens.
+   Imported by app/page.tsx so these variables are available globally
+   on the landing route. Both :root and .dark share identical values
+   because the accent and risk-band colors are semantic (same hue in
+   every mode). */
+
+:root {
+  --cabal-accent: #FF6B2B;
+  --cabal-accent-fg: #0A0A0B;
+  --cabal-green: #22C55E;
+  --cabal-amber: #F59E0B;
+  --cabal-brown: #92400E;
+  --cabal-red: #EF4444;
+}
+
+.dark {
+  --cabal-accent: #FF6B2B;
+  --cabal-accent-fg: #0A0A0B;
+  --cabal-green: #22C55E;
+  --cabal-amber: #F59E0B;
+  --cabal-brown: #92400E;
+  --cabal-red: #EF4444;
+}

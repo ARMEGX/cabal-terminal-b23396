@@ -1,0 +1,308 @@
+import { db } from "./index";
+import { user } from "./schema";
+import { projects, alerts, userSettings } from "./domain";
+
+/**
+ * Seed the database with realistic CABAL Terminal demo data.
+ * Idempotent: clears domain tables before inserting.
+ */
+export async function seedDatabase() {
+  // ── Ensure a demo user exists ─────────────────────────────────────────────
+  const demoUserId = "demo-user-cabal-terminal-001";
+  const existingUser = await db.query.user.findFirst({
+    where: (u, { eq }) => eq(u.id, demoUserId)});
+
+  if (!existingUser) {
+    await db.insert(user).values({
+      id: demoUserId,
+      email: "demo@cabalterminal.io",
+      name: "Demo Trader",
+      emailVerified: true,
+      image: null});
+  }
+
+  // ── Clear existing domain rows (order matters for FK constraints) ─────────
+  await db.delete(alerts);
+  await db.delete(projects);
+  await db.delete(userSettings);
+
+  // ── Projects ──────────────────────────────────────────────────────────────
+  await db.insert(projects).values([
+    {
+      id: "proj-aether-perps-001",
+      userId: demoUserId,
+      name: "Aether Protocol",
+      ticker: "AETH",
+      chain: "solana",
+      narrative: "perps_infra",
+      mode: "solana_utility_swings",
+      status: "active",
+      thesisSummary:
+        "Early Solana perps infrastructure with strong KOL momentum and healthy holder distribution; moderate rug risk due to LP concentration, but LP is locked 6 months. Clean contract with revoked mint authority.",
+      riskColor: "yellow",
+      projectScore: 82,
+      socialScore: 78,
+      kolMentions: 5,
+      retailMentions: 120,
+      engagementTrend: "accelerating",
+      rugRiskScore: 32,
+      rugRiskBand: "yellow",
+      liquidityUsd: 52000,
+      liquidityToMcapRatio: 0.18,
+      lpStatus: "locked",
+      lpLockDurationDays: 180,
+      holderCount: 2180,
+      top1Pct: 3.5,
+      top3Pct: 10.2,
+      top10Pct: 27.9,
+      mintAuthorityActive: false,
+      freezeOrBlacklistFunctions: false,
+      creatorWalletRiskScore: 15,
+      creatorPastRugsCount: 0,
+      baseCaseUpsidePct: 120,
+      moonCaseUpsidePct: 500,
+      downsideRiskPct: 55,
+      rrLabel: "attractive",
+      suggestedPositionSizePct: 1.5,
+      suggestedTradeStyle: "short_term_swing",
+      timeHorizonDays: 3,
+      difficulty: "medium",
+      badgeHint: "Low-rug utility play with strong KOL tailwind"},
+    {
+      id: "proj-novavault-002",
+      userId: demoUserId,
+      name: "NovaVault",
+      ticker: "NVA",
+      chain: "solana",
+      narrative: "points_airdrop",
+      mode: "solana_scalps",
+      status: "active",
+      thesisSummary:
+        "Solana points-farming vault protocol with explosive retail buzz. Green rug metrics across the board — mint revoked, LP burned, no freeze functions. Strong scalp candidate with tight 6h window.",
+      riskColor: "green",
+      projectScore: 91,
+      socialScore: 85,
+      kolMentions: 8,
+      retailMentions: 340,
+      engagementTrend: "accelerating",
+      rugRiskScore: 12,
+      rugRiskBand: "green",
+      liquidityUsd: 185000,
+      liquidityToMcapRatio: 0.24,
+      lpStatus: "burned",
+      lpLockDurationDays: null,
+      holderCount: 5420,
+      top1Pct: 1.8,
+      top3Pct: 5.4,
+      top10Pct: 18.2,
+      mintAuthorityActive: false,
+      freezeOrBlacklistFunctions: false,
+      creatorWalletRiskScore: 5,
+      creatorPastRugsCount: 0,
+      baseCaseUpsidePct: 85,
+      moonCaseUpsidePct: 300,
+      downsideRiskPct: 25,
+      rrLabel: "attractive",
+      suggestedPositionSizePct: 2.0,
+      suggestedTradeStyle: "scalp",
+      timeHorizonDays: 1,
+      difficulty: "easy",
+      badgeHint: "Green-flag points play — burned LP, clean contract, high engagement"},
+    {
+      id: "proj-crosslink-bridge-003",
+      userId: demoUserId,
+      name: "CrossLink Bridge",
+      ticker: "XLBR",
+      chain: "base",
+      narrative: "defi_bridge",
+      mode: "base_utility_swings",
+      status: "active",
+      thesisSummary:
+        "Cross-chain bridge on Base targeting L2-to-L2 transfers. Solid contract hygiene but top-1 holder concentration is elevated. KOL mentions are rising with organic retail chatter. Moderate swing candidate.",
+      riskColor: "yellow",
+      projectScore: 67,
+      socialScore: 54,
+      kolMentions: 3,
+      retailMentions: 75,
+      engagementTrend: "stable",
+      rugRiskScore: 41,
+      rugRiskBand: "yellow",
+      liquidityUsd: 34000,
+      liquidityToMcapRatio: 0.12,
+      lpStatus: "locked",
+      lpLockDurationDays: 90,
+      holderCount: 1350,
+      top1Pct: 7.2,
+      top3Pct: 16.8,
+      top10Pct: 38.5,
+      mintAuthorityActive: false,
+      freezeOrBlacklistFunctions: true,
+      creatorWalletRiskScore: 28,
+      creatorPastRugsCount: 0,
+      baseCaseUpsidePct: 65,
+      moonCaseUpsidePct: 200,
+      downsideRiskPct: 45,
+      rrLabel: "neutral",
+      suggestedPositionSizePct: 1.0,
+      suggestedTradeStyle: "short_term_swing",
+      timeHorizonDays: 5,
+      difficulty: "medium",
+      badgeHint: "Bridge infra play — watch the top-holder concentration"},
+    {
+      id: "proj-shadowfi-004",
+      userId: demoUserId,
+      name: "ShadowFi",
+      ticker: "SHFI",
+      chain: "solana",
+      narrative: "gaming",
+      mode: "kol_watchlist",
+      status: "active",
+      thesisSummary:
+        "Solana gaming token with massive KOL endorsement in the last 48h. Rug risk is elevated — mint authority still active and creator has 1 prior rug. High-risk, high-reward setup best suited for monitoring via KOL watchlist.",
+      riskColor: "brown",
+      projectScore: 38,
+      socialScore: 92,
+      kolMentions: 12,
+      retailMentions: 520,
+      engagementTrend: "accelerating",
+      rugRiskScore: 72,
+      rugRiskBand: "brown",
+      liquidityUsd: 18000,
+      liquidityToMcapRatio: 0.06,
+      lpStatus: "unlocked",
+      lpLockDurationDays: null,
+      holderCount: 890,
+      top1Pct: 12.4,
+      top3Pct: 28.6,
+      top10Pct: 55.3,
+      mintAuthorityActive: true,
+      freezeOrBlacklistFunctions: false,
+      creatorWalletRiskScore: 62,
+      creatorPastRugsCount: 1,
+      baseCaseUpsidePct: 250,
+      moonCaseUpsidePct: 1200,
+      downsideRiskPct: 85,
+      rrLabel: "unfavorable",
+      suggestedPositionSizePct: 0.5,
+      suggestedTradeStyle: "scalp",
+      timeHorizonDays: 1,
+      difficulty: "expert",
+      badgeHint: "High-risk KOL momentum play — active mint authority, prior rug history"},
+    {
+      id: "proj-stableswap-005",
+      userId: demoUserId,
+      name: "StableSwap DAO",
+      ticker: "SSWP",
+      chain: "base",
+      narrative: "rwa",
+      mode: "base_utility_swings",
+      status: "active",
+      thesisSummary:
+        "Real-world asset stableswap on Base with institutional-grade LP setup. Green across every rug metric. Quiet social presence but fundamentally strong. Good medium-term swing for risk-averse traders.",
+      riskColor: "green",
+      projectScore: 74,
+      socialScore: 31,
+      kolMentions: 1,
+      retailMentions: 22,
+      engagementTrend: "stable",
+      rugRiskScore: 8,
+      rugRiskBand: "green",
+      liquidityUsd: 290000,
+      liquidityToMcapRatio: 0.31,
+      lpStatus: "locked",
+      lpLockDurationDays: 365,
+      holderCount: 3200,
+      top1Pct: 2.1,
+      top3Pct: 6.8,
+      top10Pct: 22.4,
+      mintAuthorityActive: false,
+      freezeOrBlacklistFunctions: false,
+      creatorWalletRiskScore: 3,
+      creatorPastRugsCount: 0,
+      baseCaseUpsidePct: 45,
+      moonCaseUpsidePct: 120,
+      downsideRiskPct: 15,
+      rrLabel: "attractive",
+      suggestedPositionSizePct: 3.0,
+      suggestedTradeStyle: "long_term_hold",
+      timeHorizonDays: 14,
+      difficulty: "easy",
+      badgeHint: "Institutional-grade RWA swap — low risk, steady growth"}]);
+
+  // ── Alerts ────────────────────────────────────────────────────────────────
+  await db.insert(alerts).values([
+    {
+      id: "alert-lp-unlock-001",
+      userId: demoUserId,
+      projectId: "proj-aether-perps-001",
+      type: "lp_unlock",
+      title: "LP Unlock in 72h — AETH",
+      description:
+        "Aether Protocol LP lock expires in 3 days. 40% of LP held by a single wallet. Monitor for early withdrawal signals.",
+      severity: "warning",
+      status: "unread"},
+    {
+      id: "alert-kol-follow-002",
+      userId: demoUserId,
+      projectId: "proj-shadowfi-004",
+      type: "kol_follow",
+      title: "3 Trusted KOLs Followed SHFI",
+      description:
+        "Solana KOL accounts @DeFiWhale, @AlphaCaller, and @GemSniper all followed ShadowFi in the last 24h. Retail mentions up 250%.",
+      severity: "info",
+      status: "unread"},
+    {
+      id: "alert-rug-warning-003",
+      userId: demoUserId,
+      projectId: "proj-shadowfi-004",
+      type: "rug_warning",
+      title: "Active Mint Authority — SHFI",
+      description:
+        "ShadowFi contract still has mint authority enabled. Combined with unlocked LP and 1 prior rug from the creator wallet, this is a high-risk configuration.",
+      severity: "critical",
+      status: "unread"},
+    {
+      id: "alert-holder-shift-004",
+      userId: demoUserId,
+      projectId: "proj-crosslink-bridge-003",
+      type: "holder_shift",
+      title: "Top-3 Holder Concentration Rising — XLBR",
+      description:
+        "CrossLink Bridge top-3 wallet percentage increased from 14.1% to 16.8% over the last 12h. Possible accumulation or insider buying.",
+      severity: "warning",
+      status: "read"},
+    {
+      id: "alert-price-spike-005",
+      userId: demoUserId,
+      projectId: "proj-novavault-002",
+      type: "price_spike",
+      title: "Volume Spike +400% — NVA",
+      description:
+        "NovaVault 1h volume surged 400% above the 24h average. Price broke above prior resistance. Scalp window may be closing.",
+      severity: "info",
+      status: "unread"}]);
+
+  // ── User Settings ─────────────────────────────────────────────────────────
+  await db.insert(userSettings).values({
+    id: "settings-demo-user-001",
+    userId: demoUserId,
+    name: "Default Workspace",
+    description: "Main CABAL Terminal trading workspace",
+    status: "active",
+    defaultChains: ["solana", "base"],
+    kolWatchlist: [
+      "DeFiWhale",
+      "AlphaCaller",
+      "GemSniper",
+      "SolanaBull"],
+    notificationPrefs: [
+      "lp_unlock",
+      "rug_warning",
+      "kol_follow",
+      "price_spike"],
+    riskTolerance: "moderate",
+    defaultMode: "mixed_scan",
+    agentEnabled: true});
+
+  console.log("✅ CABAL Terminal seed complete — 5 projects, 5 alerts, 1 user settings row");
+}
